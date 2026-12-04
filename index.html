@@ -5,36 +5,286 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Приглашение 💌</title>
 <style>
-  :root { --bg: #0f0c29; --accent: #ff4d8d; --accent2: #a78bfa; }
+  :root {
+    --bg: #0f0c29;
+    --accent: #ff4d8d;
+    --accent2: #a78bfa;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Segoe UI', system-ui, sans-serif; background: linear-gradient(135deg, #0f0c29, #302b63, #24243e); min-height: 100vh; color: white; display: flex; align-items: center; justify-content: center; padding: 20px; }
-  .card { background: rgba(255,255,255,0.08); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.15); border-radius: 28px; padding: 32px 24px; max-width: 420px; width: 100%; text-align: center; }
-  .question { font-size: 1.25rem; margin: 20px 0 24px; }
-  .option { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 16px; border-radius: 16px; margin: 8px 0; cursor: pointer; }
-  .option.selected { background: var(--accent); }
-  button { margin-top: 24px; background: linear-gradient(90deg, var(--accent), #ff7eb3); border: none; color: white; padding: 16px; border-radius: 50px; width: 100%; font-weight: 600; cursor: pointer; }
-  textarea { width: 100%; min-height: 120px; padding: 14px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: white; }
-  #payError { display: none; margin-top: 16px; padding: 14px; background: rgba(255,80,80,0.2); border: 1px solid #ff5050; border-radius: 12px; color: #ffb3b3; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    min-height: 100vh;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+  .card {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 28px;
+    padding: 32px 24px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    position: relative;
+  }
+  h1 { font-size: 1.6rem; margin-bottom: 8px; }
+  .subtitle { opacity: 0.8; margin-bottom: 28px; font-size: 0.95rem; }
+  .question {
+    font-size: 1.25rem;
+    margin: 20px 0 24px;
+    line-height: 1.4;
+  }
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .option {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    padding: 16px;
+    border-radius: 16px;
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .option:hover { background: rgba(255,255,255,0.2); transform: translateY(-2px); }
+  .option.selected { background: var(--accent); border-color: var(--accent); }
+  .slider-wrap { margin: 20px 0; }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+  .strength { font-size: 1.4rem; margin-top: 10px; font-weight: bold; color: var(--accent2); }
+  button.next, button.send {
+    margin-top: 24px;
+    background: linear-gradient(90deg, var(--accent), #ff7eb3);
+    border: none;
+    color: white;
+    padding: 16px 32px;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    width: 100%;
+    font-weight: 600;
+  }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .progress { height: 4px; background: rgba(255,255,255,0.15); border-radius: 4px; margin-bottom: 20px; overflow: hidden; }
+  .progress-bar { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s; }
+  .hearts { position: absolute; top: -20px; left: 0; right: 0; pointer-events: none; }
+  .success { display: none; }
+  .success.show { display: block; }
+  .emoji { font-size: 3rem; margin-bottom: 12px; }
 </style>
 </head>
 <body>
 <div class="card" id="app">
+  <div class="progress"><div class="progress-bar" id="progress"></div></div>
+  
+  <!-- Step 1 -->
   <div id="step1">
-    <h1>🧢 Насколько сильно будешь бить, если приду без шапки?</h1>
-    <input type="range" id="strength" min="1" max="10" value="3" style="width:100%">
-    <div id="strengthText">Немного поругаю</div>
-    <button onclick="next(1)">Дальше</button>
+    <div class="emoji">🧢</div>
+    <h1>Эй, серьёзно...</h1>
+    <div class="question">Насколько сильно будешь бить, если приду без шапки?</div>
+    <div class="slider-wrap">
+      <input type="range" id="strength" min="1" max="10" value="3">
+      <div class="strength" id="strengthText">Немного поругаю</div>
+    </div>
+    <button class="next" onclick="nextStep(1)">Дальше</button>
   </div>
-  <!-- Остальные шаги сокращены для краткости, полный код будет залит после подтверждения -->
-  <div id="success" style="display:none">
-    <h1>Готово! 💌</h1>
-    <p>Ответ улетел ❤️</p>
+
+  <!-- Step 2 -->
+  <div id="step2" style="display:none">
+    <div class="emoji">📅</div>
+    <h1>Планы на выходные</h1>
+    <div class="question">Какие у нас планы на следующие выходные?</div>
+    <div class="options" id="planOptions">
+      <div class="option" data-value="Кино">🎬 Кино</div>
+      <div class="option" data-value="Фоточки">📸 Фоточки</div>
+      <div class="option" data-value="Фоточки и кино дома">🏠 Фоточки и кино дома</div>
+      <div class="option" data-value="Едем гулять в Москву">🚶 Едем гулять в Москву</div>
+    </div>
+    <button class="next" id="toStep3" disabled onclick="nextStep(2)">Дальше</button>
+  </div>
+
+  <!-- Step 3 -->
+  <div id="step3" style="display:none">
+    <div class="emoji">🍕</div>
+    <h1>Еда</h1>
+    <div class="question">Что будем есть?</div>
+    <div class="options" id="foodOptions">
+      <div class="option" data-value="Пицца">🍕 Пицца</div>
+      <div class="option" data-value="Суши">🍣 Суши</div>
+      <div class="option" data-value="Бургеры">🍔 Бургеры</div>
+      <div class="option" data-value="Ты выбираешь">🎲 Ты выбираешь</div>
+    </div>
+    <button class="next" id="toStep4" disabled onclick="nextStep(3)">Дальше</button>
+  </div>
+
+  <!-- Step 4 -->
+  <div id="step4" style="display:none">
+    <div class="emoji">✨</div>
+    <h1>Вайб</h1>
+    <div class="question">Какой вайб на выходных?</div>
+    <div class="options" id="vibeOptions">
+      <div class="option" data-value="Уютно дома">🏠 Уютно дома</div>
+      <div class="option" data-value="Активно гуляем">🚶 Активно гуляем</div>
+      <div class="option" data-value="Романтично">💕 Романтично</div>
+      <div class="option" data-value="Полный хаос и смех">😂 Полный хаос и смех</div>
+    </div>
+    <button class="next" id="toStep5" disabled onclick="nextStep(4)">Дальше</button>
+  </div>
+
+  <!-- Step 5 -->
+  <div id="step5" style="display:none">
+    <div class="emoji">💸</div>
+    <h1>Кто платит?</h1>
+    <div class="question">Кто платит?</div>
+    <div class="options" id="payOptions">
+      <div class="option" data-value="Я">Я</div>
+      <div class="option" data-value="Ты">Ты</div>
+      <div class="option" data-value="Пополам">Пополам</div>
+      <div class="option" data-value="Кто проиграет в камень-ножницы-бумага">Кто проиграет в камень-ножницы-бумага</div>
+    </div>
+    <div id="payError" style="display:none; margin-top:16px; padding:14px; background:rgba(255,80,80,0.2); border:1px solid #ff5050; border-radius:12px; color:#ffb3b3; font-weight:600;">
+      За тебя буду платить я, что бы ты ни выбрала 😏
+    </div>
+    <button class="next" id="toStep6" disabled onclick="nextStep(5)">Дальше</button>
+  </div>
+
+  <!-- Step 6 -->
+  <div id="step6" style="display:none">
+    <div class="emoji">❄️</div>
+    <h1>Погода</h1>
+    <div class="question">Если будет снег / холодно?</div>
+    <div class="options" id="weatherOptions">
+      <div class="option" data-value="Всё равно идём">Всё равно идём</div>
+      <div class="option" data-value="Дома">Дома</div>
+      <div class="option" data-value="Переносим" style="text-decoration: line-through; opacity: 0.5; pointer-events: none;">Переносим</div>
+      <div class="option" data-value="Под снегом романтично">Под снегом романтично</div>
+      <div class="option" data-value="Греемся горячим шоколадом">Греемся горячим шоколадом</div>
+    </div>
+    <button class="next" id="toStep7" disabled onclick="nextStep(6)">Дальше</button>
+  </div>
+
+  <!-- Step 7 -->
+  <div id="step7" style="display:none">
+    <div class="emoji">📝</div>
+    <h1>Важные мысли</h1>
+    <div class="question">Напиши что-нибудь важное</div>
+    <textarea id="notes" placeholder="Твои мысли..." style="width:100%; min-height:120px; padding:14px; border-radius:16px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.08); color:white; font-size:1rem; resize:vertical; margin:10px 0;"></textarea>
+    <button class="send" onclick="sendAnswer()">Отправить ответ</button>
+  </div>
+
+  <!-- Success -->
+  <div id="success" class="success">
+    <div class="emoji">💌</div>
+    <h1>Готово!</h1>
+    <p>Ответ улетел. Жди реакцию ❤️</p>
   </div>
 </div>
+
 <script>
-const BOT_TOKEN = "9169886566:AAGSHcXgbgybNQI3EqwgwwnZsajkjoEGdmk";
-const CHAT_ID = "5612970313";
-function next(n) { alert('Полная версия скоро будет залита'); }
+const strengths = {
+  1: "Почти не замечу",
+  2: "Слегка удивлюсь",
+  3: "Немного поругаю",
+  4: "Подразню",
+  5: "Шлёпну по рукам",
+  6: "Легонько шлёпну",
+  7: "Нормально так отшлёпаю",
+  8: "Буду злиться",
+  9: "Сильно",
+  10: "Очень сильно 😈"
+};
+
+const slider = document.getElementById('strength');
+const strengthText = document.getElementById('strengthText');
+slider.oninput = () => {
+  strengthText.textContent = strengths[slider.value];
+};
+
+let selectedPlan = null;
+let selectedFood = null;
+let selectedVibe = null;
+let selectedPay = null;
+let selectedWeather = null;
+
+function setupOptions(containerId, setter, nextBtnId) {
+  document.querySelectorAll(`#${containerId} .option`).forEach(el => {
+    el.onclick = () => {
+      document.querySelectorAll(`#${containerId} .option`).forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      setter(el.dataset.value);
+      if (nextBtnId) document.getElementById(nextBtnId).disabled = false;
+    };
+  });
+}
+
+setupOptions('planOptions', v => selectedPlan = v, 'toStep3');
+setupOptions('foodOptions', v => selectedFood = v, 'toStep4');
+setupOptions('vibeOptions', v => selectedVibe = v, 'toStep5');
+setupOptions('payOptions', v => {
+  // Что бы она ни выбрала — показываем "ошибку" и фиксируем "Я"
+  selectedPay = "Я";
+  document.getElementById('payError').style.display = 'block';
+  document.querySelectorAll('#payOptions .option').forEach(o => {
+    o.classList.remove('selected');
+    if (o.dataset.value === "Я") o.classList.add('selected');
+  });
+}, 'toStep6');
+setupOptions('weatherOptions', v => selectedWeather = v, 'toStep7');
+
+function nextStep(from) {
+  document.getElementById('step' + from).style.display = 'none';
+  document.getElementById('step' + (from + 1)).style.display = 'block';
+  const progress = (from / 7) * 100;
+  document.getElementById('progress').style.width = progress + '%';
+}
+
+async function sendAnswer() {
+  const strength = slider.value;
+  const strengthLabel = strengths[strength];
+  const plan = selectedPlan;
+  const food = selectedFood;
+  const vibe = selectedVibe;
+  const pay = "Я";
+  const weather = selectedWeather;
+  const notes = document.getElementById('notes').value.trim() || "—";
+
+  const BOT_TOKEN = "9169886566:AAGSHcXgbgybNQI3EqwgwwnZsajkjoEGdmk";
+  const CHAT_ID = "5612970313";
+
+  const text = `💌 Новый ответ на приглашение!\n\n` +
+               `🧢 Без шапки: ${strength}/10 — ${strengthLabel}\n` +
+               `📅 Планы на выходные: ${plan}\n` +
+               `🍕 Еда: ${food}\n` +
+               `✨ Вайб: ${vibe}\n` +
+               `💸 Кто платит: ${pay}\n` +
+               `❄️ Если будет снег/холодно: ${weather}\n` +
+               `📝 Важные мысли: ${notes}`;
+
+  try {
+    if (!BOT_TOKEN.startsWith("ВСТАВЬ")) {
+      await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: CHAT_ID, text, parse_mode: "HTML" })
+      });
+    }
+  } catch (e) {
+    console.error(e);
+  }
+
+  document.getElementById('step7').style.display = 'none';
+  document.getElementById('success').classList.add('show');
+  document.getElementById('progress').style.width = '100%';
+}
 </script>
 </body>
 </html>
+
